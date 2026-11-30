@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finca Fontaine · Sorteos</title>
+<style>
+  :root {
+    --verde: #2F5233;
+    --crema: #FBF6EC;
+    --dorado: #C9A24B;
+    --tinta: #2B2B2B;
+    --rojo: #A33A3A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--crema); color: var(--tinta); }
+  header { background: var(--verde); color: var(--crema); text-align: center; padding: 28px 20px 20px; }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: 2px; text-transform: uppercase; }
+  header p { margin: 6px 0 0; font-style: italic; color: var(--dorado); }
+  nav { display: flex; justify-content: center; gap: 10px; padding: 14px; background: #fff; border-bottom: 1px solid #e6dcc6; position: sticky; top: 0; z-index: 2; }
+  nav button {
+    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold; padding: 10px 20px;
+    border: 2px solid var(--verde); background: #fff; color: var(--verde); border-radius: 24px; cursor: pointer;
+  }
+  nav button.activo { background: var(--verde); color: var(--crema); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  .seccion { display: none; }
+  .seccion.activa { display: block; }
+
+  /* Menú */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #fff; border: 1px solid #e6dcc6; border-top: 5px solid var(--dorado); border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); cursor: pointer; }
+  .card.elegido { border-top-color: var(--verde); background: #f1f7f1; }
+  .card h2 { margin: 0 0 8px; font-size: 1.2rem; color: var(--verde); }
+  .card .base { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; color: var(--rojo); margin-bottom: 10px; }
+  .card p { margin: 0 0 14px; line-height: 1.45; font-size: 0.97rem; }
+  .eleccion { display: flex; align-items: center; gap: 8px; font-family: Arial, sans-serif; font-size: 0.95rem; font-weight: bold; color: var(--verde); }
+  .eleccion input { width: 20px; height: 20px; accent-color: var(--verde); }
+
+  /* Sorteos */
+  .panel { background: #fff; border: 1px solid #e6dcc6; border-radius: 10px; padding: 20px; margin-bottom: 20px; font-family: Arial, sans-serif; }
+  .panel h2 { margin: 0 0 10px; font-family: Georgia, serif; color: var(--verde); font-size: 1.3rem; }
+  .btn {
+    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold; padding: 10px 24px; border: none;
+    border-radius: 24px; background: var(--verde); color: var(--crema); cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .ruleta { text-align: center; }
+  #canvas-ruleta { max-width: 100%; height: auto; }
+  .puntero { font-size: 2rem; line-height: 1; color: var(--rojo); margin-bottom: -6px; }
+  #resultado-persona { margin-top: 16px; font-size: 1.4rem; color: var(--verde); min-height: 2em; font-family: Georgia, serif; }
+  .fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type=number] { width: 90px; font-size: 1rem; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+  .grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+  .grupo { border-left: 5px solid var(--dorado); background: #fbfaf5; border-radius: 8px; padding: 12px 14px; }
+  .grupo h3 { margin: 0 0 8px; font-size: 1rem; color: var(--verde); }
+  .grupo ul { margin: 0; padding-left: 18px; }
+  .grupo li { margin-bottom: 3px; }
+  .aviso { font-size: 0.9rem; color: #6b6b6b; margin-top: 8px; }
+  footer { text-align: center; padding: 20px; font-style: italic; color: #6b6b6b; border-top: 1px solid #e6dcc6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Finca Fontaine</h1>
+  <p>Chinauta</p>
+</header>
+
+<nav>
+  <button id="tab-menu" class="activo" data-seccion="menu">Menú cócteles</button>
+  <button id="tab-sorteo" data-seccion="sorteo">Sorteos</button>
+</nav>
+
+<main>
+
+  <!-- Sección: Menú -->
+  <section id="menu" class="seccion activa">
+    <p style="text-align:center">Escoge tus favoritos. Toca cada cóctel para marcarlo.</p>
+    <div class="grid" id="grid-menu"></div>
+  </section>
+
+  <!-- Sección: Sorteos -->
+  <section id="sorteo" class="seccion">
+
+    <div class="panel ruleta">
+      <h2>Elegir una persona al azar</h2>
+      <div class="puntero">▼</div>
+      <canvas id="canvas-ruleta" width="520" height="520"></canvas>
+      <br>
+      <button id="boton-girar" class="btn">Girar</button>
+      <div id="resultado-persona"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Armar grupos al azar</h2>
+      <div class="fila">
+        <label for="tam-grupo">Personas por grupo:</label>
+        <input type="number" id="tam-grupo" min="1" value="4">
+        <button id="boton-grupos" class="btn">Armar grupos</button>
+      </div>
+      <div class="aviso" id="aviso-grupos"></div>
+      <div class="grupos" id="grupos"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>¡Salud! · Consume con moderación.</footer>
+
+<script>
+  // ---------- Datos ----------
+  var PERSONAS = [
+    'Alejandro', 'Paula W', 'Paula G', 'Sharik', 'Marlon', 'Reina', 'Maikol',
+    'Brigite', 'Carlos', 'Thomas', 'Esteban', 'Huesos', 'Paredes', 'Anita'
+  ];
+
+  var COCTELES = [
+    { nombre: 'Mojito de lulo y maracuyá', base: 'Aguardiente amarillo',
+      desc: 'Aguardiente amarillo, hierbabuena fresca, limón y azúcar, con un toque tropical de lulo y maracuyá y soda.' },
+    { nombre: 'Mojito de frutos rojos', base: 'Aguardiente amarillo',
+      desc: 'Aguardiente amarillo, hierbabuena, limón, azúcar y frutos rojos frescos, rematado con soda.' },
+    { nombre: 'Highball de whisky', base: 'Whisky',
+      desc: 'Whisky servido sobre hielo con soda bien fría y un toque de limón. Ligero y refrescante.' },
+    { nombre: 'Mint Julep', base: 'Whisky',
+      desc: 'Clásico del sur de Estados Unidos: whisky, hierbabuena machacada, azúcar y mucho hielo picado.' },
+    { nombre: 'Caipiroska de lulo y maracuyá', base: 'Vodka',
+      desc: 'Vodka con limón y azúcar, mezclado con la pulpa fresca de lulo y maracuyá. Fresco y ácido.' },
+    { nombre: 'Caipiroska de frutos rojos', base: 'Vodka',
+      desc: 'Vodka con limón, azúcar y frutos rojos machacados. Dulce, ácido y muy colorido.' },
+    { nombre: 'Tinto de verano', base: 'Vino tinto',
+      desc: 'Vino tinto frío con soda o gaseosa y limón. Perfecto para acompañar la tarde en la parrilla.' },
+    { nombre: 'Red Devil', base: 'Vodka',
+      desc: 'Vodka con jugo de arándano, un toque de limón y soda. Intenso, frutal y con un punto picante.' },
+    { nombre: 'Whisky Sour', base: 'Whisky',
+      desc: 'Whisky, limón fresco y azúcar, batidos con hielo hasta quedar sedosos. Cítrico y equilibrado.' },
+    { nombre: 'Tequila Sunrise', base: 'Tequila',
+      desc: 'Tequila sobre hielo con jugo de naranja y un chorro de granadina que se hunde y tiñe el vaso de amanecer.' },
+    { nombre: 'Margarita', base: 'Tequila',
+      desc: 'Tequila, licor de naranja, limón fresco y un borde de sal. Cítrica, fresca y clásica.' },
+    { nombre: 'Michelada de lulo y maracuyá', base: 'Cerveza',
+      desc: 'Cerveza bien fría con pulpa de lulo y maracuyá, y un toque de limón. Refrescante y tropical.' },
+    { nombre: 'New York Sour', base: 'Whisky',
+      desc: 'Whisky, limón y azúcar, con un velo de vino tinto flotando encima. Cítrico, sedoso y elegante.' }
+  ];
+
+  // ---------- Pestañas ----------
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('nav button').forEach(function (x) { x.classList.remove('activo'); });
+      document.querySelectorAll('.seccion').forEach(function (x) { x.classList.remove('activa'); });
+      b.classList.add('activo');
+      document.getElementById(b.dataset.seccion).classList.add('activa');
+    });
+  });
+
+  // ---------- Menú ----------
+  var grid = document.getElementById('grid-menu');
+  COCTELES.forEach(function (c) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<h2></h2><div class="base"></div><p></p>' +
+      '<label class="eleccion"><input type="checkbox"> Quiero este</label>';
+    card.querySelector('h2').textContent = c.nombre;
+    card.querySelector('.base').textContent = c.base;
+    card.querySelector('p').textContent = c.desc;
+    var box = card.querySelector('input');
+    card.addEventListener('click', function (e) {
+      if (e.target !== box) box.checked = !box.checked;
+      card.classList.toggle('elegido', box.checked);
+    });
+    grid.appendChild(card);
+  });
+
+  // ---------- Ruleta de personas ----------
+  var canvas = document.getElementById('canvas-ruleta');
+  var ctx = canvas.getContext('2d');
+  var boton = document.getElementById('boton-girar');
+  var resultadoPersona = document.getElementById('resultado-persona');
+  var colores = ['#2F5233', '#C9A24B', '#A33A3A', '#6B8E5A', '#D9B870', '#7A3B3B'];
+  var angulo = 0;
+  var girando = false;
+
+  function dibujarRuleta() {
+    var n = PERSONAS.length;
+    var arco = 2 * Math.PI / n;
+    var r = canvas.width / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(r, r);
+    ctx.rotate(angulo);
+    for (var i = 0; i < n; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r - 4, i * arco, (i + 1) * arco);
+      ctx.closePath();
+      ctx.fillStyle = colores[i % colores.length];
+      ctx.fill();
+      ctx.strokeStyle = '#FBF6EC';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.save();
+      ctx.rotate(i * arco + arco / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FBF6EC';
+      ctx.font = 'bold 15px Arial';
+      ctx.fillText(PERSONAS[i], r - 16, 5);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function indicePuntero() {
+    var n = PERSONAS.length;
+    var arco = 2 * Math.PI / n;
+    var a = (-Math.PI / 2 - angulo) % (2 * Math.PI);
+    if (a < 0) a += 2 * Math.PI;
+    return Math.floor(a / arco) % n;
+  }
+
+  boton.addEventListener('click', function () {
+    if (girando) return;
+    girando = true;
+    boton.disabled = true;
+    resultadoPersona.textContent = '';
+    var inicio = angulo;
+    var destino = inicio + (5 + Math.random() * 3) * 2 * Math.PI + Math.random() * 2 * Math.PI;
+    var duracion = 4000;
+    var t0 = null;
+    function paso(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / duracion, 1);
+      angulo = inicio + (destino - inicio) * (1 - Math.pow(1 - p, 3));
+      dibujarRuleta();
+      if (p < 1) {
+        requestAnimationFrame(paso);
+      } else {
+        girando = false;
+        boton.disabled = false;
+        resultadoPersona.textContent = '¡Te toca: ' + PERSONAS[indicePuntero()] + '!';
+      }
+    }
+    requestAnimationFrame(paso);
+  });
+
+  dibujarRuleta();
+
+  // ---------- Grupos al azar ----------
+  var inputTam = document.getElementById('tam-grupo');
+  var avisoGrupos = document.getElementById('aviso-grupos');
+  var contenedorGrupos = document.getElementById('grupos');
+
+  function mezclar(lista) {
+    var a = lista.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  document.getElementById('boton-grupos').addEventListener('click', function () {
+    var tam = parseInt(inputTam.value, 10);
+    contenedorGrupos.innerHTML = '';
+    if (!tam || tam < 1) {
+      avisoGrupos.textContent = 'Escribe un número de personas por grupo (mínimo 1).';
+      return;
+    }
+    var mezcla = mezclar(PERSONAS);
+    var total = Math.ceil(mezcla.length / tam);
+    for (var g = 0; g < total; g++) {
+      var miembros = mezcla.slice(g * tam, (g + 1) * tam);
+      var div = document.createElement('div');
+      div.className = 'grupo';
+      var titulo = document.createElement('h3');
+      titulo.textContent = 'Grupo ' + (g + 1) + ' (' + miembros.length + ')' +
+        (miembros.length < tam ? ' · incompleto' : '');
+      var ul = document.createElement('ul');
+      miembros.forEach(function (m) {
+        var li = document.createElement('li');
+        li.textContent = m;
+        ul.appendChild(li);
+      });
+      div.appendChild(titulo);
+      div.appendChild(ul);
+      contenedorGrupos.appendChild(div);
+    }
+    var resto = mezcla.length % tam;
+    avisoGrupos.textContent = mezcla.length + ' personas en ' + total + ' grupos' +
+      (resto ? ' (el último queda con ' + resto + ')' : '') + '.';
+  });
+</script>
+</body>
+</html>
