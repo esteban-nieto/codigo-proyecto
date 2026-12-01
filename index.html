@@ -6,14 +6,14 @@
 <title>La despedida · Cócteles y sorteos</title>
 <style>
   :root {
-    --verde: #2F5233;
-    --verde-claro: #4E7D53;
-    --crema: #FBF6EC;
-    --dorado: #C9A24B;
-    --dorado-claro: #F3E3B5;
+    --verde: #1F2A2E;
+    --verde-claro: #81B29A;
+    --crema: #F4E9D8;
+    --dorado: #E07A5F;
+    --dorado-claro: #F1D9CE;
     --tinta: #2B2B2B;
-    --rojo: #A33A3A;
-    --sombra: 0 10px 30px rgba(47, 82, 51, 0.12);
+    --rojo: #B5523B;
+    --sombra: 0 10px 30px rgba(31, 42, 46, 0.12);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -84,7 +84,7 @@
     position: absolute; top: 4px; bottom: 4px; left: 4px;
     width: 0; border-radius: 26px;
     background: linear-gradient(135deg, var(--verde), var(--verde-claro));
-    box-shadow: 0 4px 12px rgba(47,82,51,.35);
+    box-shadow: 0 4px 12px rgba(31,42,46,.35);
     transition: transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1);
   }
   nav button {
@@ -122,13 +122,13 @@
     transition: background .3s;
   }
   .card:hover { transform: translateY(-5px); box-shadow: var(--sombra); }
-  .card.elegido { background: linear-gradient(160deg, #fff, #eef6ea); border-color: #cfe3c8; }
+  .card.elegido { background: linear-gradient(160deg, #fff, #e9f2ed); border-color: #c9ddd2; }
   .card.elegido::before { background: linear-gradient(var(--verde), var(--verde-claro)); }
   .card h2 { margin: 0 0 6px; font-size: 1.22rem; color: var(--verde); padding-right: 34px; }
   .card .base {
     display: inline-block; font-family: Arial, sans-serif; font-size: .72rem; font-weight: bold;
     text-transform: uppercase; letter-spacing: 1px; color: var(--rojo);
-    background: #fbeaea; padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
+    background: #f8e3dc; padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
   }
   .card p { margin: 0 0 16px; line-height: 1.5; font-size: .95rem; color: #444; }
   .card .sello {
@@ -153,10 +153,10 @@
     font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold;
     padding: 12px 30px; border: none; border-radius: 30px;
     background: linear-gradient(135deg, var(--verde), var(--verde-claro));
-    color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(47,82,51,.3);
+    color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(31,42,46,.3);
     transition: transform .2s, box-shadow .2s, opacity .2s;
   }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47,82,51,.35); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(31,42,46,.35); }
   .btn:active { transform: scale(.97); }
   .btn:disabled { opacity: .55; cursor: default; transform: none; }
 
@@ -190,15 +190,15 @@
   .fila label { font-family: Arial, sans-serif; color: #444; font-weight: bold; }
   input[type=number] {
     width: 96px; font-size: 1.05rem; padding: 10px 12px; text-align: center;
-    border: 2px solid #e2d6b6; border-radius: 12px; background: #fffdf7; color: var(--verde);
+    border: 2px solid #e3cfb4; border-radius: 12px; background: #fbf6ee; color: var(--verde);
     transition: border-color .2s, box-shadow .2s;
   }
-  input[type=number]:focus { outline: none; border-color: var(--verde-claro); box-shadow: 0 0 0 4px rgba(78,125,83,.15); }
+  input[type=number]:focus { outline: none; border-color: var(--verde-claro); box-shadow: 0 0 0 4px rgba(129,178,154,.2); }
   .aviso { font-family: Arial, sans-serif; font-size: .92rem; color: #6b6b6b; min-height: 1.3em; }
   .grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
   .grupo {
-    background: linear-gradient(160deg, #fffdf7, #f5f9f2);
-    border-radius: 16px; padding: 16px 18px; border: 1px solid #ece3c8;
+    background: linear-gradient(160deg, #fbf6ee, #f1f6f3);
+    border-radius: 16px; padding: 16px 18px; border: 1px solid #e6d6bd;
     box-shadow: 0 4px 12px rgba(0,0,0,.05);
     opacity: 0; transform: translateY(14px) scale(.98);
     animation: aparecer .5s cubic-bezier(.2,.8,.2,1) forwards;
@@ -221,10 +221,10 @@
   .chip {
     display: inline-flex; align-items: center; gap: 6px;
     font-family: Arial, sans-serif; font-size: .9rem; color: var(--verde);
-    background: #fffdf7; border: 1px solid #e2d6b6; border-radius: 20px; padding: 5px 6px 5px 12px;
+    background: #fbf6ee; border: 1px solid #e3cfb4; border-radius: 20px; padding: 5px 6px 5px 12px;
   }
   .chip button {
-    border: 0; background: #fbeaea; color: var(--rojo); width: 22px; height: 22px;
+    border: 0; background: #f8e3dc; color: var(--rojo); width: 22px; height: 22px;
     border-radius: 50%; cursor: pointer; font-size: .9rem; line-height: 1; padding: 0;
   }
   .chip button:hover { background: var(--rojo); color: #fff; }
@@ -426,7 +426,7 @@
   var boton = document.getElementById('boton-girar');
   var resultadoPersona = document.getElementById('resultado-persona');
   var wheelWrap = document.getElementById('wheel-wrap');
-  var colores = ['#2F5233', '#C9A24B', '#A33A3A', '#4E7D53', '#D9A441', '#7A3B3B', '#3D6B44', '#B8862E'];
+  var colores = ['#1F2A2E', '#E07A5F', '#81B29A', '#B5523B', '#F2CC8F', '#3D5A66', '#D98B73', '#2A4048'];
   var angulo = 0;
   var girando = false;
 
@@ -456,7 +456,7 @@
       ctx.rotate(i * arco + arco / 2);
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FBF6EC';
+      ctx.fillStyle = '#F4E9D8';
       ctx.shadowColor = 'rgba(0,0,0,.35)';
       ctx.shadowBlur = 6;
       ctx.font = 'bold 34px Arial';
@@ -466,11 +466,11 @@
     // centro
     ctx.beginPath();
     ctx.arc(0, 0, 56, 0, 2 * Math.PI);
-    ctx.fillStyle = '#FBF6EC';
+    ctx.fillStyle = '#F4E9D8';
     ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 12;
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#2F5233';
+    ctx.fillStyle = '#1F2A2E';
     ctx.font = 'bold 30px Georgia';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('FF', 0, 2);
