@@ -515,8 +515,13 @@
     }
     var mezcla = mezclar(PERSONAS);
     var total = Math.ceil(mezcla.length / tam);
+    var base = Math.floor(mezcla.length / total);
+    var extra = mezcla.length % total;
+    var inicio = 0;
     for (var g = 0; g < total; g++) {
-      var miembros = mezcla.slice(g * tam, (g + 1) * tam);
+      var tamGrupo = base + (g < extra ? 1 : 0);
+      var miembros = mezcla.slice(inicio, inicio + tamGrupo);
+      inicio += tamGrupo;
       var incompleto = miembros.length < tam;
       var div = document.createElement('div');
       div.className = 'grupo' + (incompleto ? ' incompleto' : '');
@@ -536,9 +541,8 @@
       div.appendChild(ul);
       contenedorGrupos.appendChild(div);
     }
-    var resto = mezcla.length % tam;
     avisoGrupos.textContent = mezcla.length + ' personas en ' + total + ' grupos' +
-      (resto ? ' (el último queda con ' + resto + ')' : '') + '.';
+      (extra ? ' (' + extra + ' de ' + (base + 1) + ' y ' + (total - extra) + ' de ' + base + ')' : '') + '.';
   });
 </script>
 </body>
