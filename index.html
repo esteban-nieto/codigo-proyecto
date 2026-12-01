@@ -3,99 +3,288 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Finca Fontaine · Sorteos</title>
+<title>Finca Fontaine · Cócteles y sorteos</title>
 <style>
   :root {
     --verde: #2F5233;
+    --verde-claro: #4E7D53;
     --crema: #FBF6EC;
     --dorado: #C9A24B;
+    --dorado-claro: #F3E3B5;
     --tinta: #2B2B2B;
     --rojo: #A33A3A;
+    --sombra: 0 10px 30px rgba(47, 82, 51, 0.12);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--crema); color: var(--tinta); }
-  header { background: var(--verde); color: var(--crema); text-align: center; padding: 28px 20px 20px; }
-  header h1 { margin: 0; font-size: 2rem; letter-spacing: 2px; text-transform: uppercase; }
-  header p { margin: 6px 0 0; font-style: italic; color: var(--dorado); }
-  nav { display: flex; justify-content: center; gap: 10px; padding: 14px; background: #fff; border-bottom: 1px solid #e6dcc6; position: sticky; top: 0; z-index: 2; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--tinta);
+    background:
+      radial-gradient(circle at 10% 10%, #fff8e6 0, transparent 35%),
+      radial-gradient(circle at 90% 30%, #eef5ea 0, transparent 40%),
+      var(--crema);
+    min-height: 100vh;
+  }
+
+  /* ---------- Encabezado ---------- */
+  header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #234026, var(--verde), #3d6b44, var(--verde));
+    background-size: 300% 300%;
+    animation: gradiente 12s ease infinite;
+    color: var(--crema);
+    text-align: center;
+    padding: 44px 20px 36px;
+  }
+  header::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.12) 50%, transparent 60%);
+    transform: translateX(-100%);
+    animation: brillo 4s ease-in-out infinite;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    animation: entrar .8s ease both;
+  }
+  header p {
+    margin: 8px 0 0;
+    font-style: italic;
+    color: var(--dorado);
+    font-size: 1.1rem;
+    animation: entrar .8s .15s ease both;
+  }
+  @keyframes gradiente { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  @keyframes brillo { 0%,100%{transform:translateX(-100%)} 50%{transform:translateX(100%)} }
+  @keyframes entrar { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Pestañas ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: center;
+    padding: 12px;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  nav .pastillas {
+    position: relative;
+    display: inline-flex;
+    background: #efe9d8;
+    border-radius: 30px;
+    padding: 4px;
+  }
+  nav .indicador {
+    position: absolute; top: 4px; bottom: 4px; left: 4px;
+    width: 0; border-radius: 26px;
+    background: linear-gradient(135deg, var(--verde), var(--verde-claro));
+    box-shadow: 0 4px 12px rgba(47,82,51,.35);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1);
+  }
   nav button {
-    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold; padding: 10px 20px;
-    border: 2px solid var(--verde); background: #fff; color: var(--verde); border-radius: 24px; cursor: pointer;
+    position: relative; z-index: 1;
+    font-family: Arial, sans-serif; font-size: .98rem; font-weight: bold;
+    padding: 10px 24px; border: none; background: transparent;
+    color: var(--verde); border-radius: 26px; cursor: pointer;
+    transition: color .3s;
   }
-  nav button.activo { background: var(--verde); color: var(--crema); }
-  main { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  nav button.activo { color: var(--crema); }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 70px; }
   .seccion { display: none; }
-  .seccion.activa { display: block; }
+  .seccion.activa { display: block; animation: entrar .5s ease both; }
 
-  /* Menú */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
-  .card { background: #fff; border: 1px solid #e6dcc6; border-top: 5px solid var(--dorado); border-radius: 10px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); cursor: pointer; }
-  .card.elegido { border-top-color: var(--verde); background: #f1f7f1; }
-  .card h2 { margin: 0 0 8px; font-size: 1.2rem; color: var(--verde); }
-  .card .base { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; color: var(--rojo); margin-bottom: 10px; }
-  .card p { margin: 0 0 14px; line-height: 1.45; font-size: 0.97rem; }
-  .eleccion { display: flex; align-items: center; gap: 8px; font-family: Arial, sans-serif; font-size: 0.95rem; font-weight: bold; color: var(--verde); }
-  .eleccion input { width: 20px; height: 20px; accent-color: var(--verde); }
-
-  /* Sorteos */
-  .panel { background: #fff; border: 1px solid #e6dcc6; border-radius: 10px; padding: 20px; margin-bottom: 20px; font-family: Arial, sans-serif; }
-  .panel h2 { margin: 0 0 10px; font-family: Georgia, serif; color: var(--verde); font-size: 1.3rem; }
-  .btn {
-    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold; padding: 10px 24px; border: none;
-    border-radius: 24px; background: var(--verde); color: var(--crema); cursor: pointer;
+  /* ---------- Menú ---------- */
+  .intro { text-align: center; font-style: italic; color: #5a5a5a; margin: 0 0 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+  .card {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+    border: 1px solid #efe6cf;
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 0;
+    animation: subir .6s ease forwards;
+    transition: transform .25s, box-shadow .25s, border-color .25s, background .25s;
   }
-  .btn:disabled { opacity: 0.5; cursor: default; }
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(var(--dorado), #e6c77a);
+    transition: background .3s;
+  }
+  .card:hover { transform: translateY(-5px); box-shadow: var(--sombra); }
+  .card.elegido { background: linear-gradient(160deg, #fff, #eef6ea); border-color: #cfe3c8; }
+  .card.elegido::before { background: linear-gradient(var(--verde), var(--verde-claro)); }
+  .card h2 { margin: 0 0 6px; font-size: 1.22rem; color: var(--verde); padding-right: 34px; }
+  .card .base {
+    display: inline-block; font-family: Arial, sans-serif; font-size: .72rem; font-weight: bold;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--rojo);
+    background: #fbeaea; padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .card p { margin: 0 0 16px; line-height: 1.5; font-size: .95rem; color: #444; }
+  .eleccion {
+    display: flex; align-items: center; gap: 8px;
+    font-family: Arial, sans-serif; font-size: .9rem; font-weight: bold; color: var(--verde);
+  }
+  .eleccion input { position: absolute; opacity: 0; pointer-events: none; }
+  .check {
+    width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--verde-claro);
+    display: inline-flex; align-items: center; justify-content: center; transition: all .25s;
+  }
+  .check::after {
+    content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0;
+    transform: rotate(45deg) scale(0); transition: transform .25s cubic-bezier(.3,1.6,.5,1);
+    margin-top: -2px;
+  }
+  .card.elegido .check { background: var(--verde); border-color: var(--verde); }
+  .card.elegido .check::after { transform: rotate(45deg) scale(1); }
+  .card .sello {
+    position: absolute; top: 14px; right: 14px; font-size: 1.3rem;
+    opacity: 0; transform: scale(.4) rotate(-20deg); transition: all .35s cubic-bezier(.3,1.6,.5,1);
+  }
+  .card.elegido .sello { opacity: 1; transform: scale(1) rotate(0); }
+  @keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Sorteos ---------- */
+  .panel {
+    background: #fff; border-radius: 20px; padding: 26px; margin-bottom: 26px;
+    box-shadow: var(--sombra); border: 1px solid #efe6cf;
+  }
+  .panel h2 {
+    margin: 0 0 6px; font-size: 1.4rem; color: var(--verde);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel .sub { margin: 0 0 20px; color: #6a6a6a; font-style: italic; font-family: Georgia, serif; }
+  .btn {
+    position: relative; overflow: hidden;
+    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold;
+    padding: 12px 30px; border: none; border-radius: 30px;
+    background: linear-gradient(135deg, var(--verde), var(--verde-claro));
+    color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(47,82,51,.3);
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47,82,51,.35); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .55; cursor: default; transform: none; }
+
   .ruleta { text-align: center; }
-  #canvas-ruleta { max-width: 100%; height: auto; }
-  .puntero { font-size: 2rem; line-height: 1; color: var(--rojo); margin-bottom: -6px; }
-  #resultado-persona { margin-top: 16px; font-size: 1.4rem; color: var(--verde); min-height: 2em; font-family: Georgia, serif; }
-  .fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  input[type=number] { width: 90px; font-size: 1rem; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
-  .grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-  .grupo { border-left: 5px solid var(--dorado); background: #fbfaf5; border-radius: 8px; padding: 12px 14px; }
-  .grupo h3 { margin: 0 0 8px; font-size: 1rem; color: var(--verde); }
-  .grupo ul { margin: 0; padding-left: 18px; }
-  .grupo li { margin-bottom: 3px; }
-  .aviso { font-size: 0.9rem; color: #6b6b6b; margin-top: 8px; }
-  footer { text-align: center; padding: 20px; font-style: italic; color: #6b6b6b; border-top: 1px solid #e6dcc6; }
+  .wheel-wrap { position: relative; width: min(440px, 90vw); margin: 0 auto; }
+  #canvas-ruleta {
+    width: 100%; height: auto; display: block; border-radius: 50%;
+    box-shadow: 0 16px 40px rgba(0,0,0,.18), 0 0 0 10px var(--dorado), 0 0 0 14px #b68c35;
+    transition: filter .3s;
+  }
+  .wheel-wrap.girando #canvas-ruleta { filter: saturate(1.15); }
+  .puntero {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent;
+    border-top: 30px solid var(--rojo); filter: drop-shadow(0 3px 3px rgba(0,0,0,.3));
+    z-index: 3;
+  }
+  .wheel-wrap.girando .puntero { animation: tic .18s linear infinite alternate; }
+  @keyframes tic { from { transform: translateX(-50%) rotate(-6deg); } to { transform: translateX(-50%) rotate(4deg); } }
+
+  .resultado {
+    margin: 22px auto 0; display: inline-block; min-width: 260px;
+    font-family: Georgia, serif; font-size: 1.5rem; color: var(--verde);
+    padding: 12px 22px; border-radius: 16px; background: var(--dorado-claro);
+    opacity: 0; transform: scale(.7);
+    transition: opacity .4s, transform .5s cubic-bezier(.3,1.6,.5,1);
+  }
+  .resultado.visible { opacity: 1; transform: scale(1); }
+
+  .fila { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .fila label { font-family: Arial, sans-serif; color: #444; font-weight: bold; }
+  input[type=number] {
+    width: 96px; font-size: 1.05rem; padding: 10px 12px; text-align: center;
+    border: 2px solid #e2d6b6; border-radius: 12px; background: #fffdf7; color: var(--verde);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type=number]:focus { outline: none; border-color: var(--verde-claro); box-shadow: 0 0 0 4px rgba(78,125,83,.15); }
+  .aviso { font-family: Arial, sans-serif; font-size: .92rem; color: #6b6b6b; min-height: 1.3em; }
+  .grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
+  .grupo {
+    background: linear-gradient(160deg, #fffdf7, #f5f9f2);
+    border-radius: 16px; padding: 16px 18px; border: 1px solid #ece3c8;
+    box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    opacity: 0; transform: translateY(14px) scale(.98);
+    animation: aparecer .5s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .grupo.incompleto { border-style: dashed; border-color: var(--dorado); }
+  @keyframes aparecer { to { opacity: 1; transform: none; } }
+  .grupo h3 {
+    margin: 0 0 10px; font-size: 1rem; color: var(--verde);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .grupo h3 small { font-family: Arial, sans-serif; color: var(--rojo); font-size: .75rem; }
+  .grupo ul { margin: 0; padding: 0; list-style: none; }
+  .grupo li {
+    font-family: Arial, sans-serif; padding: 6px 10px; margin-bottom: 5px; border-radius: 9px;
+    background: #fff; border: 1px solid #efe6cf; font-size: .95rem;
+  }
+
+  canvas#confeti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+  footer { text-align: center; padding: 22px; font-style: italic; color: #7a7a7a; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .card { opacity: 1; }
+  }
 </style>
 </head>
 <body>
 
 <header>
   <h1>Finca Fontaine</h1>
-  <p>Chinauta</p>
+  <p>Chinauta · cócteles y sorteos</p>
 </header>
 
 <nav>
-  <button id="tab-menu" class="activo" data-seccion="menu">Menú cócteles</button>
-  <button id="tab-sorteo" data-seccion="sorteo">Sorteos</button>
+  <div class="pastillas">
+    <div class="indicador" id="indicador"></div>
+    <button class="activo" data-seccion="menu">🍹 Menú cócteles</button>
+    <button data-seccion="sorteo">🎲 Sorteos</button>
+  </div>
 </nav>
 
 <main>
 
-  <!-- Sección: Menú -->
+  <!-- Menú -->
   <section id="menu" class="seccion activa">
-    <p style="text-align:center">Escoge tus favoritos. Toca cada cóctel para marcarlo.</p>
+    <p class="intro">Escoge tus favoritos. Toca cada cóctel para marcarlo.</p>
     <div class="grid" id="grid-menu"></div>
   </section>
 
-  <!-- Sección: Sorteos -->
+  <!-- Sorteos -->
   <section id="sorteo" class="seccion">
 
     <div class="panel ruleta">
-      <h2>Elegir una persona al azar</h2>
-      <div class="puntero">▼</div>
-      <canvas id="canvas-ruleta" width="520" height="520"></canvas>
+      <h2>🎯 Elegir una persona al azar</h2>
+      <p class="sub">Gira la ruleta y que decida la suerte.</p>
+      <div class="wheel-wrap" id="wheel-wrap">
+        <div class="puntero"></div>
+        <canvas id="canvas-ruleta" width="880" height="880"></canvas>
+      </div>
       <br>
-      <button id="boton-girar" class="btn">Girar</button>
-      <div id="resultado-persona"></div>
+      <button id="boton-girar" class="btn">Girar la ruleta</button>
+      <div><span class="resultado" id="resultado-persona"></span></div>
     </div>
 
     <div class="panel">
-      <h2>Armar grupos al azar</h2>
+      <h2>👥 Armar grupos al azar</h2>
+      <p class="sub">Elige cuántas personas por grupo. Si no alcanza, el último queda incompleto.</p>
       <div class="fila">
-        <label for="tam-grupo">Personas por grupo:</label>
+        <label for="tam-grupo">Personas por grupo</label>
         <input type="number" id="tam-grupo" min="1" value="4">
         <button id="boton-grupos" class="btn">Armar grupos</button>
       </div>
@@ -107,6 +296,8 @@
 
 </main>
 
+<canvas id="confeti"></canvas>
+
 <footer>¡Salud! · Consume con moderación.</footer>
 
 <script>
@@ -117,51 +308,65 @@
   ];
 
   var COCTELES = [
-    { nombre: 'Mojito de lulo y maracuyá', base: 'Aguardiente amarillo',
+    { nombre: 'Mojito de lulo y maracuyá', base: 'Aguardiente amarillo', icono: '🍃',
       desc: 'Aguardiente amarillo, hierbabuena fresca, limón y azúcar, con un toque tropical de lulo y maracuyá y soda.' },
-    { nombre: 'Mojito de frutos rojos', base: 'Aguardiente amarillo',
+    { nombre: 'Mojito de frutos rojos', base: 'Aguardiente amarillo', icono: '🍓',
       desc: 'Aguardiente amarillo, hierbabuena, limón, azúcar y frutos rojos frescos, rematado con soda.' },
-    { nombre: 'Highball de whisky', base: 'Whisky',
+    { nombre: 'Highball de whisky', base: 'Whisky', icono: '🥃',
       desc: 'Whisky servido sobre hielo con soda bien fría y un toque de limón. Ligero y refrescante.' },
-    { nombre: 'Mint Julep', base: 'Whisky',
+    { nombre: 'Mint Julep', base: 'Whisky', icono: '🌿',
       desc: 'Clásico del sur de Estados Unidos: whisky, hierbabuena machacada, azúcar y mucho hielo picado.' },
-    { nombre: 'Caipiroska de lulo y maracuyá', base: 'Vodka',
+    { nombre: 'Caipiroska de lulo y maracuyá', base: 'Vodka', icono: '🍋',
       desc: 'Vodka con limón y azúcar, mezclado con la pulpa fresca de lulo y maracuyá. Fresco y ácido.' },
-    { nombre: 'Caipiroska de frutos rojos', base: 'Vodka',
+    { nombre: 'Caipiroska de frutos rojos', base: 'Vodka', icono: '🫐',
       desc: 'Vodka con limón, azúcar y frutos rojos machacados. Dulce, ácido y muy colorido.' },
-    { nombre: 'Tinto de verano', base: 'Vino tinto',
+    { nombre: 'Tinto de verano', base: 'Vino tinto', icono: '🍷',
       desc: 'Vino tinto frío con soda o gaseosa y limón. Perfecto para acompañar la tarde en la parrilla.' },
-    { nombre: 'Red Devil', base: 'Vodka',
+    { nombre: 'Red Devil', base: 'Vodka', icono: '😈',
       desc: 'Vodka con jugo de arándano, un toque de limón y soda. Intenso, frutal y con un punto picante.' },
-    { nombre: 'Whisky Sour', base: 'Whisky',
+    { nombre: 'Whisky Sour', base: 'Whisky', icono: '🍋',
       desc: 'Whisky, limón fresco y azúcar, batidos con hielo hasta quedar sedosos. Cítrico y equilibrado.' },
-    { nombre: 'Tequila Sunrise', base: 'Tequila',
+    { nombre: 'Tequila Sunrise', base: 'Tequila', icono: '🌅',
       desc: 'Tequila sobre hielo con jugo de naranja y un chorro de granadina que se hunde y tiñe el vaso de amanecer.' },
-    { nombre: 'Margarita', base: 'Tequila',
+    { nombre: 'Margarita', base: 'Tequila', icono: '🧂',
       desc: 'Tequila, licor de naranja, limón fresco y un borde de sal. Cítrica, fresca y clásica.' },
-    { nombre: 'Michelada de lulo y maracuyá', base: 'Cerveza',
+    { nombre: 'Michelada de lulo y maracuyá', base: 'Cerveza', icono: '🍺',
       desc: 'Cerveza bien fría con pulpa de lulo y maracuyá, y un toque de limón. Refrescante y tropical.' },
-    { nombre: 'New York Sour', base: 'Whisky',
+    { nombre: 'New York Sour', base: 'Whisky', icono: '🗽',
       desc: 'Whisky, limón y azúcar, con un velo de vino tinto flotando encima. Cítrico, sedoso y elegante.' }
   ];
 
-  // ---------- Pestañas ----------
+  // ---------- Pestañas con indicador animado ----------
+  var indicador = document.getElementById('indicador');
+  function moverIndicador(boton) {
+    indicador.style.width = boton.offsetWidth + 'px';
+    indicador.style.transform = 'translateX(' + boton.offsetLeft + 'px)';
+  }
   document.querySelectorAll('nav button').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('nav button').forEach(function (x) { x.classList.remove('activo'); });
       document.querySelectorAll('.seccion').forEach(function (x) { x.classList.remove('activa'); });
       b.classList.add('activo');
-      document.getElementById(b.dataset.seccion).classList.add('activa');
+      moverIndicador(b);
+      var sec = document.getElementById(b.dataset.seccion);
+      sec.classList.remove('activa');
+      void sec.offsetWidth;          // reinicia la animación de entrada
+      sec.classList.add('activa');
     });
   });
+  window.addEventListener('load', function () { moverIndicador(document.querySelector('nav button.activo')); });
+  window.addEventListener('resize', function () { moverIndicador(document.querySelector('nav button.activo')); });
 
   // ---------- Menú ----------
   var grid = document.getElementById('grid-menu');
-  COCTELES.forEach(function (c) {
+  COCTELES.forEach(function (c, i) {
     var card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = '<h2></h2><div class="base"></div><p></p>' +
-      '<label class="eleccion"><input type="checkbox"> Quiero este</label>';
+    card.style.animationDelay = (i * 60) + 'ms';
+    card.innerHTML =
+      '<span class="sello">' + c.icono + '</span>' +
+      '<h2></h2><span class="base"></span><p></p>' +
+      '<label class="eleccion"><input type="checkbox"><span class="check"></span>Quiero este</label>';
     card.querySelector('h2').textContent = c.nombre;
     card.querySelector('.base').textContent = c.base;
     card.querySelector('p').textContent = c.desc;
@@ -173,42 +378,69 @@
     grid.appendChild(card);
   });
 
-  // ---------- Ruleta de personas ----------
+  // ---------- Ruleta ----------
   var canvas = document.getElementById('canvas-ruleta');
   var ctx = canvas.getContext('2d');
   var boton = document.getElementById('boton-girar');
   var resultadoPersona = document.getElementById('resultado-persona');
-  var colores = ['#2F5233', '#C9A24B', '#A33A3A', '#6B8E5A', '#D9B870', '#7A3B3B'];
+  var wheelWrap = document.getElementById('wheel-wrap');
+  var colores = ['#2F5233', '#C9A24B', '#A33A3A', '#4E7D53', '#D9A441', '#7A3B3B', '#3D6B44', '#B8862E'];
   var angulo = 0;
   var girando = false;
 
   function dibujarRuleta() {
     var n = PERSONAS.length;
     var arco = 2 * Math.PI / n;
-    var r = canvas.width / 2;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var W = canvas.width, r = W / 2;
+    ctx.clearRect(0, 0, W, W);
     ctx.save();
     ctx.translate(r, r);
     ctx.rotate(angulo);
     for (var i = 0; i < n; i++) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, r - 4, i * arco, (i + 1) * arco);
+      ctx.arc(0, 0, r - 6, i * arco, (i + 1) * arco);
       ctx.closePath();
-      ctx.fillStyle = colores[i % colores.length];
+      var g = ctx.createRadialGradient(0, 0, 40, 0, 0, r);
+      g.addColorStop(0, colores[i % colores.length]);
+      g.addColorStop(1, shade(colores[i % colores.length], -18));
+      ctx.fillStyle = g;
       ctx.fill();
-      ctx.strokeStyle = '#FBF6EC';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(251,246,236,.9)';
+      ctx.lineWidth = 3;
       ctx.stroke();
+
       ctx.save();
       ctx.rotate(i * arco + arco / 2);
       ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FBF6EC';
-      ctx.font = 'bold 15px Arial';
-      ctx.fillText(PERSONAS[i], r - 16, 5);
+      ctx.shadowColor = 'rgba(0,0,0,.35)';
+      ctx.shadowBlur = 6;
+      ctx.font = 'bold 34px Arial';
+      ctx.fillText(PERSONAS[i], r - 46, 0);
       ctx.restore();
     }
+    // centro
+    ctx.beginPath();
+    ctx.arc(0, 0, 56, 0, 2 * Math.PI);
+    ctx.fillStyle = '#FBF6EC';
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#2F5233';
+    ctx.font = 'bold 30px Georgia';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('FF', 0, 2);
     ctx.restore();
+  }
+
+  function shade(hex, pct) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.max(0, Math.min(255, (n >> 16) + pct));
+    var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + pct));
+    var b = Math.max(0, Math.min(255, (n & 255) + pct));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
   }
 
   function indicePuntero() {
@@ -223,30 +455,62 @@
     if (girando) return;
     girando = true;
     boton.disabled = true;
-    resultadoPersona.textContent = '';
+    resultadoPersona.classList.remove('visible');
+    wheelWrap.classList.add('girando');
     var inicio = angulo;
-    var destino = inicio + (5 + Math.random() * 3) * 2 * Math.PI + Math.random() * 2 * Math.PI;
-    var duracion = 4000;
+    var destino = inicio + (6 + Math.random() * 3) * 2 * Math.PI + Math.random() * 2 * Math.PI;
+    var duracion = 4800;
     var t0 = null;
     function paso(ts) {
       if (!t0) t0 = ts;
       var p = Math.min((ts - t0) / duracion, 1);
-      angulo = inicio + (destino - inicio) * (1 - Math.pow(1 - p, 3));
+      angulo = inicio + (destino - inicio) * (1 - Math.pow(1 - p, 4));
       dibujarRuleta();
       if (p < 1) {
         requestAnimationFrame(paso);
       } else {
         girando = false;
         boton.disabled = false;
-        resultadoPersona.textContent = '¡Te toca: ' + PERSONAS[indicePuntero()] + '!';
+        wheelWrap.classList.remove('girando');
+        resultadoPersona.textContent = '🎉 ' + PERSONAS[indicePuntero()];
+        resultadoPersona.classList.add('visible');
+        confeti();
       }
     }
     requestAnimationFrame(paso);
   });
-
   dibujarRuleta();
 
-  // ---------- Grupos al azar ----------
+  // ---------- Confeti ----------
+  var cv = document.getElementById('confeti');
+  var cx = cv.getContext('2d');
+  function ajustarConfeti() { cv.width = innerWidth; cv.height = innerHeight; }
+  ajustarConfeti();
+  window.addEventListener('resize', ajustarConfeti);
+  function confeti() {
+    var piezas = [];
+    for (var i = 0; i < 120; i++) {
+      piezas.push({
+        x: innerWidth / 2, y: innerHeight * 0.45,
+        vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+        s: Math.random() * 8 + 4, c: colores[i % colores.length], rot: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.3
+      });
+    }
+    var fin = performance.now() + 2600;
+    (function frame(t) {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      piezas.forEach(function (p) {
+        p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.rot += p.vr;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+        cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        cx.restore();
+      });
+      if (t < fin) requestAnimationFrame(frame); else cx.clearRect(0, 0, cv.width, cv.height);
+    })(performance.now());
+  }
+
+  // ---------- Grupos ----------
   var inputTam = document.getElementById('tam-grupo');
   var avisoGrupos = document.getElementById('aviso-grupos');
   var contenedorGrupos = document.getElementById('grupos');
@@ -271,11 +535,15 @@
     var total = Math.ceil(mezcla.length / tam);
     for (var g = 0; g < total; g++) {
       var miembros = mezcla.slice(g * tam, (g + 1) * tam);
+      var incompleto = miembros.length < tam;
       var div = document.createElement('div');
-      div.className = 'grupo';
+      div.className = 'grupo' + (incompleto ? ' incompleto' : '');
+      div.style.animationDelay = (g * 120) + 'ms';
       var titulo = document.createElement('h3');
-      titulo.textContent = 'Grupo ' + (g + 1) + ' (' + miembros.length + ')' +
-        (miembros.length < tam ? ' · incompleto' : '');
+      titulo.textContent = 'Grupo ' + (g + 1);
+      var etiqueta = document.createElement('small');
+      etiqueta.textContent = miembros.length + ' persona' + (miembros.length === 1 ? '' : 's') + (incompleto ? ' · incompleto' : '');
+      titulo.appendChild(etiqueta);
       var ul = document.createElement('ul');
       miembros.forEach(function (m) {
         var li = document.createElement('li');
