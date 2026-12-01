@@ -268,6 +268,13 @@
   <!-- Sorteos -->
   <section id="sorteo" class="seccion">
 
+    <div class="panel">
+      <h2>🧑‍🤝‍🧑 Personas</h2>
+      <p class="sub">Toca el × para quitar a alguien. Afecta a la ruleta y a los grupos.</p>
+      <div class="chips" id="lista-personas"></div>
+      <button id="boton-restaurar" class="btn secundario">Restaurar todas</button>
+    </div>
+
     <div class="panel ruleta">
       <h2>🎯 Elegir una persona al azar</h2>
       <p class="sub">Gira la ruleta y que decida la suerte.</p>
@@ -278,19 +285,14 @@
       <br>
       <button id="boton-girar" class="btn">Girar la ruleta</button>
       <div><span class="resultado" id="resultado-persona"></span></div>
-      <div class="quitar">
-        <p class="sub">Toca el × para quitar a alguien de la ruleta (y de los grupos).</p>
-        <div class="chips" id="lista-personas"></div>
-        <button id="boton-restaurar" class="btn secundario">Restaurar todas</button>
-      </div>
     </div>
 
     <div class="panel">
       <h2>👥 Armar grupos al azar</h2>
-      <p class="sub">Elige cuántas personas por grupo. Si no alcanza, el último queda incompleto.</p>
+      <p class="sub">Elige cuántos grupos quieres. Las personas se reparten parejo entre ellos.</p>
       <div class="fila">
-        <label for="tam-grupo">Personas por grupo</label>
-        <input type="number" id="tam-grupo" min="1" value="4">
+        <label for="tam-grupo">Número de grupos</label>
+        <input type="number" id="tam-grupo" min="1" value="3">
         <button id="boton-grupos" class="btn">Armar grupos</button>
       </div>
       <div class="aviso" id="aviso-grupos"></div>
@@ -567,10 +569,10 @@
   }
 
   document.getElementById('boton-grupos').addEventListener('click', function () {
-    var tam = parseInt(inputTam.value, 10);
+    var pedidos = parseInt(inputTam.value, 10);
     contenedorGrupos.innerHTML = '';
-    if (!tam || tam < 1) {
-      avisoGrupos.textContent = 'Escribe un número de personas por grupo (mínimo 1).';
+    if (!pedidos || pedidos < 1) {
+      avisoGrupos.textContent = 'Escribe un número de grupos (mínimo 1).';
       return;
     }
     var mezcla = mezclar(PERSONAS);
@@ -578,7 +580,7 @@
       avisoGrupos.textContent = 'No queda nadie. Restaura la lista de personas.';
       return;
     }
-    var total = Math.ceil(mezcla.length / tam);
+    var total = Math.min(pedidos, mezcla.length);
     var base = Math.floor(mezcla.length / total);
     var extra = mezcla.length % total;
     var inicio = 0;
@@ -586,14 +588,13 @@
       var tamGrupo = base + (g < extra ? 1 : 0);
       var miembros = mezcla.slice(inicio, inicio + tamGrupo);
       inicio += tamGrupo;
-      var incompleto = miembros.length < tam;
       var div = document.createElement('div');
-      div.className = 'grupo' + (incompleto ? ' incompleto' : '');
+      div.className = 'grupo';
       div.style.animationDelay = (g * 120) + 'ms';
       var titulo = document.createElement('h3');
       titulo.textContent = 'Grupo ' + (g + 1);
       var etiqueta = document.createElement('small');
-      etiqueta.textContent = miembros.length + ' persona' + (miembros.length === 1 ? '' : 's') + (incompleto ? ' · incompleto' : '');
+      etiqueta.textContent = miembros.length + ' persona' + (miembros.length === 1 ? '' : 's');
       titulo.appendChild(etiqueta);
       var ul = document.createElement('ul');
       miembros.forEach(function (m) {
@@ -606,7 +607,8 @@
       contenedorGrupos.appendChild(div);
     }
     avisoGrupos.textContent = mezcla.length + ' personas en ' + total + ' grupos' +
-      (extra ? ' (' + extra + ' de ' + (base + 1) + ' y ' + (total - extra) + ' de ' + base + ')' : '') + '.';
+      (total < pedidos ? ' (no hay personas para más grupos)' : '') +
+      (extra ? ' · ' + extra + ' de ' + (base + 1) + ' y ' + (total - extra) + ' de ' + base : '') + '.';
   });
 </script>
 </body>
