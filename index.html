@@ -107,7 +107,7 @@
     position: relative;
     background: #fff;
     border-radius: 16px;
-    padding: 22px 20px 18px;
+    padding: 0;
     box-shadow: 0 4px 14px rgba(0,0,0,.06);
     border: 1px solid #efe6cf;
     cursor: pointer;
@@ -117,13 +117,37 @@
     transition: transform .25s, box-shadow .25s, border-color .25s, background .25s;
   }
   .card::before {
-    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
-    background: linear-gradient(var(--dorado), #e6c77a);
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 46px;
+    background: linear-gradient(180deg, #E07A5F, var(--acc, #E9B949));
     transition: background .3s;
   }
+  .card .franja {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 46px;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+  .card .franja span {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-family: Arial, sans-serif; font-size: .72rem; font-weight: bold;
+    letter-spacing: 2px; text-transform: uppercase; color: #1F2A2E;
+  }
+  .card .cuerpo { padding: 22px 20px 18px 62px; }
+  .card::after {
+    content: ""; position: absolute; right: -40px; bottom: -40px; width: 130px; height: 130px;
+    border-radius: 50%; background: var(--acc, var(--dorado)); opacity: .07; pointer-events: none;
+    transition: transform .5s ease, opacity .3s;
+  }
   .card:hover { transform: translateY(-5px); box-shadow: var(--sombra); }
-  .card.elegido { background: linear-gradient(160deg, #fff, #e9f2ed); border-color: #c9ddd2; }
-  .card.elegido::before { background: linear-gradient(var(--verde), var(--verde-claro)); }
+  .card:hover::after { transform: scale(1.35); opacity: .12; }
+  .card .ico {
+    display: flex; align-items: center; justify-content: center;
+    width: 54px; height: 54px; border-radius: 50%; margin-bottom: 14px;
+    font-size: 1.6rem; background: color-mix(in srgb, var(--acc, var(--dorado)) 18%, #fff);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--acc, var(--dorado)) 35%, #fff);
+    transition: transform .4s cubic-bezier(.3,1.6,.5,1);
+  }
+  .card:hover .ico { transform: rotate(-8deg) scale(1.08); }
+  .card.elegido { background: linear-gradient(160deg, #fff, #f3e8df); border-color: #ecd3c6; }
+  .card.elegido::before { background: linear-gradient(90deg, var(--verde), var(--verde-claro)); }
   .card h2 { margin: 0 0 6px; font-size: 1.22rem; color: var(--verde); padding-right: 34px; }
   .card .base {
     display: inline-block; font-family: Arial, sans-serif; font-size: .72rem; font-weight: bold;
@@ -366,13 +390,24 @@
 
   // ---------- Menú ----------
   var grid = document.getElementById('grid-menu');
+  var COLOR_BASE = {
+    'Aguardiente amarillo': '#E9B949',
+    'Whisky': '#C9822B',
+    'Vodka': '#6F9FB0',
+    'Vino tinto': '#8E3B46',
+    'Tequila': '#7FA06A',
+    'Cerveza': '#E0A526'
+  };
   COCTELES.forEach(function (c, i) {
     var card = document.createElement('div');
     card.className = 'card';
     card.style.animationDelay = (i * 60) + 'ms';
+    card.style.setProperty('--acc', COLOR_BASE[c.base] || '#E07A5F');
     card.innerHTML =
-      '<span class="sello">' + c.icono + '</span>' +
-      '<h2></h2><span class="base"></span><p></p>';
+      '<span class="franja"><span></span></span>' +
+      '<div class="cuerpo"><span class="sello">' + c.icono + '</span>' +
+      '<h2></h2><span class="base"></span><p></p></div>';
+    card.querySelector('.franja span').textContent = c.base;
     card.querySelector('h2').textContent = c.nombre;
     card.querySelector('.base').textContent = c.base;
     card.querySelector('p').textContent = c.desc;
