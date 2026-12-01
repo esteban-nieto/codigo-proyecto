@@ -216,6 +216,21 @@
     background: #fff; border: 1px solid #efe6cf; font-size: .95rem;
   }
 
+  .quitar { margin-top: 22px; text-align: left; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: Arial, sans-serif; font-size: .9rem; color: var(--verde);
+    background: #fffdf7; border: 1px solid #e2d6b6; border-radius: 20px; padding: 5px 6px 5px 12px;
+  }
+  .chip button {
+    border: 0; background: #fbeaea; color: var(--rojo); width: 22px; height: 22px;
+    border-radius: 50%; cursor: pointer; font-size: .9rem; line-height: 1; padding: 0;
+  }
+  .chip button:hover { background: var(--rojo); color: #fff; }
+  .btn.secundario { background: #fff; color: var(--verde); border: 2px solid var(--verde-claro); box-shadow: none; }
+  .vacio { font-family: Arial, sans-serif; color: var(--rojo); font-size: .92rem; }
+
   canvas#confeti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
 
   footer { text-align: center; padding: 22px; font-style: italic; color: #7a7a7a; }
@@ -263,6 +278,11 @@
       <br>
       <button id="boton-girar" class="btn">Girar la ruleta</button>
       <div><span class="resultado" id="resultado-persona"></span></div>
+      <div class="quitar">
+        <p class="sub">Toca el × para quitar a alguien de la ruleta (y de los grupos).</p>
+        <div class="chips" id="lista-personas"></div>
+        <button id="boton-restaurar" class="btn secundario">Restaurar todas</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -287,7 +307,7 @@
 
 <script>
   // ---------- Datos ----------
-  var PERSONAS = [
+  var PERSONAS_ORIGINALES = [
     'Alejandro', 'Paula W', 'Paula G', 'Sharik', 'Marlon', 'Reina', 'Maikol',
     'Brigite', 'Carlos', 'Thomas', 'Esteban', 'Huesos', 'Paredes', 'Anita'
   ];
@@ -361,6 +381,44 @@
   });
 
   // ---------- Ruleta ----------
+  var PERSONAS = PERSONAS_ORIGINALES.slice();
+  var listaPersonas = document.getElementById('lista-personas');
+
+  function renderPersonas() {
+    listaPersonas.innerHTML = '';
+    PERSONAS.forEach(function (nombre, i) {
+      var chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = nombre;
+      var quitar = document.createElement('button');
+      quitar.type = 'button';
+      quitar.textContent = '×';
+      quitar.setAttribute('aria-label', 'Quitar a ' + nombre);
+      quitar.addEventListener('click', function () {
+        if (girando) return;
+        PERSONAS.splice(i, 1);
+        resultadoPersona.classList.remove('visible');
+        renderPersonas();
+      });
+      chip.appendChild(quitar);
+      listaPersonas.appendChild(chip);
+    });
+    if (PERSONAS.length === 0) {
+      var vacio = document.createElement('span');
+      vacio.className = 'vacio';
+      vacio.textContent = 'No queda nadie. Restaura la lista para girar.';
+      listaPersonas.appendChild(vacio);
+    }
+    boton.disabled = PERSONAS.length < 2;
+    dibujarRuleta();
+  }
+
+  document.getElementById('boton-restaurar').addEventListener('click', function () {
+    PERSONAS = PERSONAS_ORIGINALES.slice();
+    resultadoPersona.classList.remove('visible');
+    renderPersonas();
+  });
+
   var canvas = document.getElementById('canvas-ruleta');
   var ctx = canvas.getContext('2d');
   var boton = document.getElementById('boton-girar');
@@ -492,6 +550,8 @@
     })(performance.now());
   }
 
+  renderPersonas();
+
   // ---------- Grupos ----------
   var inputTam = document.getElementById('tam-grupo');
   var avisoGrupos = document.getElementById('aviso-grupos');
@@ -514,6 +574,10 @@
       return;
     }
     var mezcla = mezclar(PERSONAS);
+    if (mezcla.length === 0) {
+      avisoGrupos.textContent = 'No queda nadie. Restaura la lista de personas.';
+      return;
+    }
     var total = Math.ceil(mezcla.length / tam);
     var base = Math.floor(mezcla.length / total);
     var extra = mezcla.length % total;
