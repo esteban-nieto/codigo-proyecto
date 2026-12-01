@@ -131,22 +131,6 @@
     background: #fbeaea; padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
   }
   .card p { margin: 0 0 16px; line-height: 1.5; font-size: .95rem; color: #444; }
-  .eleccion {
-    display: flex; align-items: center; gap: 8px;
-    font-family: Arial, sans-serif; font-size: .9rem; font-weight: bold; color: var(--verde);
-  }
-  .eleccion input { position: absolute; opacity: 0; pointer-events: none; }
-  .check {
-    width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--verde-claro);
-    display: inline-flex; align-items: center; justify-content: center; transition: all .25s;
-  }
-  .check::after {
-    content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0;
-    transform: rotate(45deg) scale(0); transition: transform .25s cubic-bezier(.3,1.6,.5,1);
-    margin-top: -2px;
-  }
-  .card.elegido .check { background: var(--verde); border-color: var(--verde); }
-  .card.elegido .check::after { transform: rotate(45deg) scale(1); }
   .card .sello {
     position: absolute; top: 14px; right: 14px; font-size: 1.3rem;
     opacity: 0; transform: scale(.4) rotate(-20deg); transition: all .35s cubic-bezier(.3,1.6,.5,1);
@@ -366,15 +350,12 @@
     card.style.animationDelay = (i * 60) + 'ms';
     card.innerHTML =
       '<span class="sello">' + c.icono + '</span>' +
-      '<h2></h2><span class="base"></span><p></p>' +
-      '<label class="eleccion"><input type="checkbox"><span class="check"></span>Quiero este</label>';
+      '<h2></h2><span class="base"></span><p></p>';
     card.querySelector('h2').textContent = c.nombre;
     card.querySelector('.base').textContent = c.base;
     card.querySelector('p').textContent = c.desc;
-    var box = card.querySelector('input');
-    card.addEventListener('click', function (e) {
-      if (e.target !== box) box.checked = !box.checked;
-      card.classList.toggle('elegido', box.checked);
+    card.addEventListener('click', function () {
+      card.classList.toggle('elegido');
     });
     grid.appendChild(card);
   });
