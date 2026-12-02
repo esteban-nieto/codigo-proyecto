@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>La despedida · Cócteles y sorteos</title>
+<title>La despedida · Cócteles y ruleta</title>
 <style>
   :root {
     --verde: #1F2A2E;
@@ -162,7 +162,7 @@
   .card.elegido .sello { opacity: 1; transform: scale(1) rotate(0); }
   @keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
-  /* ---------- Sorteos ---------- */
+  /* ---------- Ruleta ---------- */
   .panel {
     background: #fff; border-radius: 20px; padding: 26px; margin-bottom: 26px;
     box-shadow: var(--sombra); border: 1px solid #efe6cf;
@@ -270,14 +270,14 @@
 
 <header>
   <h1>La despedida</h1>
-  <p>Cócteles y sorteos</p>
+  <p>Cócteles y ruleta</p>
 </header>
 
 <nav>
   <div class="pastillas">
     <div class="indicador" id="indicador"></div>
     <button class="activo" data-seccion="menu">🍹 Menú cócteles</button>
-    <button data-seccion="sorteo">🎲 Sorteos</button>
+    <button data-seccion="sorteo">🎲 Ruleta</button>
   </div>
 </nav>
 
@@ -289,7 +289,7 @@
     <div class="grid" id="grid-menu"></div>
   </section>
 
-  <!-- Sorteos -->
+  <!-- Ruleta -->
   <section id="sorteo" class="seccion">
 
     <div class="panel">
@@ -361,10 +361,10 @@
       desc: 'Tequila sobre hielo con jugo de naranja y un chorro de granadina que se hunde y tiñe el vaso de amanecer.' },
     { nombre: 'Margarita', base: 'Tequila', icono: '🧂',
       desc: 'Tequila, licor de naranja, limón fresco y un borde de sal. Cítrica, fresca y clásica.' },
-    { nombre: 'Michelada de lulo y maracuyá', base: 'Cerveza', icono: '🍺',
-      desc: 'Cerveza bien fría con pulpa de lulo y maracuyá, y un toque de limón. Refrescante y tropical.' },
     { nombre: 'New York Sour', base: 'Whisky', icono: '🗽',
-      desc: 'Whisky, limón y sirope, con un velo de vino tinto flotando encima. Cítrico, sedoso y elegante.' }
+      desc: 'Whisky, limón y sirope, con un velo de vino tinto flotando encima. Cítrico, sedoso y elegante.' },
+    { nombre: 'Michelada de lulo y maracuyá', base: 'Cerveza', icono: '🍺',
+      desc: 'Cerveza bien fría con pulpa de lulo y maracuyá, y un toque de limón. Refrescante y tropical.' }
   ];
 
   // ---------- Pestañas con indicador animado ----------
